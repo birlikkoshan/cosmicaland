@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSMICA — Твоя вселенная</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07091a;
+  --surface: #0d1128;
+  --card: #111830;
+  --navy: #0f1535;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: #8a6e2a;
+  --silver: #c0cee8;
+  --text: #d8e0f0;
+  --muted: #8a9ab8;
+  --line: #1e2848;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+}
+
+/* STARS BACKGROUND */
+.stars-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 60px;
+  background: rgba(7,9,26,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.nav-links { display: flex; gap: 36px; }
+.nav-links a {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+.nav-cta {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  padding: 9px 24px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.nav-cta:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); box-shadow: 0 0 20px rgba(201,168,76,0.15); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 120px 60px 80px;
+  position: relative;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orb-1 {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(60,80,180,0.15) 0%, transparent 70%);
+  top: 10%; right: 5%;
+}
+
+.orb-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+  bottom: 15%; left: 5%;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+}
+
+.hero-content { position: relative; max-width: 800px; }
+
+.hero-symbol {
+  font-size: 3.5rem;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeDown 0.8s 0.1s ease forwards;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeDown 0.8s 0.2s ease forwards;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1;
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: fadeDown 0.8s 0.3s ease forwards;
+}
+
+.hero-title-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 36px;
+  opacity: 0;
+  animation: fadeDown 0.8s 0.4s ease forwards;
+}
+
+.hero-desc {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--silver);
+  font-weight: 300;
+  max-width: 520px;
+  margin: 0 auto 48px;
+  opacity: 0;
+  animation: fadeDown 0.8s 0.5s ease forwards;
+}
+
+.hero-actions {
+  display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  opacity: 0; animation: fadeDown 0.8s 0.6s ease forwards;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #07091a;
+  border: none;
+  padding: 14px 36px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201,168,76,0.35); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--silver);
+  border: 1px solid var(--line);
+  padding: 14px 36px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+/* SCROLL HINT */
+.scroll-hint {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: fadeDown 1s 1s ease forwards;
+  opacity: 0;
+}
+
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+
+@keyframes scrollLine {
+  0%, 100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.5); opacity: 0.4; }
+}
+
+/* ZODIAC STRIP */
+.zodiac-strip {
+  padding: 32px 60px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.zodiac-track {
+  display: flex; gap: 48px;
+  animation: zodiac 30s linear infinite;
+  width: max-content;
+}
+
+.zodiac-sign {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.zodiac-sign:hover { opacity: 1; }
+
+.zodiac-glyph { font-size: 1.6rem; }
+
+.zodiac-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes zodiac {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* FEATURES */
+.features-section {
+  padding: 120px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative; z-index: 1;
+}
+
+.section-ornament {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ornament-line { flex: 1; height: 1px; background: var(--line); }
+.ornament-symbol {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 300;
+  color: #eef2fc;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-sub { font-size: 0.9rem; color: #9aaac8; font-weight: 400; margin-bottom: 64px; max-width: 480px; line-height: 1.7; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.feat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 40px 36px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.feat::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 0; height: 0;
+  border-left: 32px solid transparent;
+  border-top: 32px solid var(--line);
+  transition: border-color 0.25s;
+}
+
+.feat:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
+.feat:hover::after { border-top-color: var(--gold-dim); }
+
+.feat-icon {
+  margin-bottom: 20px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(201,168,76,0.4));
+}
+
+.feat-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: #eef2fc;
+  margin-bottom: 12px;
+}
+
+.feat-desc { font-size: 0.85rem; line-height: 1.75; color: #9aaac8; font-weight: 400; }
+
+/* BIRTH CHART DEMO */
+.demo-section {
+  padding: 80px 60px;
+  background: var(--surface);
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+
+.chart-visual {
+  display: flex; justify-content: center; align-items: center;
+  height: 320px;
+  position: relative;
+}
+
+.chart-circle {
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  animation: rotateChart 60s linear infinite;
+}
+
+.chart-circle::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.2);
+}
+
+@keyframes rotateChart {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.chart-center {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.3), transparent);
+  border: 1px solid var(--gold-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  animation: rotateChart 60s linear infinite reverse;
+}
+
+.chart-planet {
+  position: absolute;
+  font-size: 1rem;
+  filter: drop-shadow(0 0 6px rgba(201,168,76,0.5));
+}
+
+.p1 { top: -8px; left: 50%; transform: translateX(-50%); }
+.p2 { top: 30%; right: -12px; }
+.p3 { bottom: 10%; right: 20%; }
+.p4 { bottom: -8px; left: 50%; transform: translateX(-50%); }
+.p5 { top: 30%; left: -12px; }
+
+.demo-content .section-title { margin-bottom: 20px; }
+
+.planet-list { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
+
+.planet-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.planet-glyph { font-size: 1.1rem; width: 28px; text-align: center; }
+.planet-info { flex: 1; }
+.planet-name { font-size: 0.82rem; font-weight: 500; color: #eef2fc; }
+.planet-sign { font-size: 0.72rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+.planet-bar { flex: 1; height: 2px; background: var(--line); border-radius: 1px; overflow: hidden; }
+.planet-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 1px; }
+
+/* PRICING */
+.pricing-section { padding: 120px 60px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+
+.tier {
+  background: var(--card);
+  padding: 40px 32px;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.tier.featured { background: var(--navy); position: relative; }
+
+.tier-badge {
+  position: absolute; top: -1px; right: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--bg);
+  padding: 4px 12px;
+}
+
+.tier-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.tier-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.2rem;
+  font-weight: 300;
+  color: #ffffff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.tier-price .cur {
+  font-size: 1.2rem;
+  vertical-align: top;
+  margin-top: 8px;
+  display: inline-block;
+  color: var(--gold);
+}
+
+.tier-period { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); margin-bottom: 28px; }
+
+.tier-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+.tier-features li { font-size: 0.82rem; color: #c0cee8; display: flex; gap: 10px; font-weight: 300; }
+.tier-features li::before { content: '✦'; color: var(--gold-dim); font-size: 0.6rem; margin-top: 3px; flex-shrink: 0; }
+
+/* CTA */
+.cta-section {
+  padding: 140px 60px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cta-halo {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.cta-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 20px;
+}
+
+.cta-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 300;
+  color: #ffffff;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.cta-title em { font-style: italic; color: var(--gold); }
+
+.cta-sub { font-size: 0.95rem; color: #9aaac8; font-weight: 400; max-width: 440px; margin: 0 auto 48px; line-height: 1.7; position: relative; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 36px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative; z-index: 1;
+}
+
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.footer-copy { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; }
+
+/* ANIMATIONS */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 20px 80px; }
+  .features-section, .pricing-section, .cta-section { padding: 60px 20px; }
+  .features-grid, .pricing-grid { grid-template-columns: 1fr; gap: 1px; }
+  .demo-section { padding: 60px 20px; }
+  .demo-inner { grid-template-columns: 1fr; }
+  .chart-visual { height: 200px; }
+  footer { flex-direction: column; gap: 12px; padding: 24px 20px; }
+  .zodiac-strip { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<canvas class="stars-canvas" id="stars"></canvas>
+
+<nav>
+  <div class="nav-logo">✦ COSMICA</div>
+  <div class="nav-links">
+    <a href="#features">Возможности</a>
+    <a href="#chart">Карта рождения</a>
+    <a href="#pricing">Тарифы</a>
+  </div>
+  <button class="nav-cta">Открыть карту</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="hero-orb orb-3"></div>
+  <div class="hero-content">
+    <span class="hero-symbol">✦</span>
+    <div class="hero-eyebrow">AI · Astrology · Numerology</div>
+    <div class="hero-title">COSMICA</div>
+    <div class="hero-title-sub">Твоя вселенная внутри</div>
+    <p class="hero-desc">Персональный AI-астролог. Карта рождения, нумерология, ежедневные предсказания — всё основано на ваших данных и звёздах.</p>
+    <div class="hero-actions">
+      <button class="btn-gold">Построить карту рождения</button>
+      <button class="btn-outline">Как это работает</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Прокрути вниз
+  </div>
+</section>
+
+<!-- ZODIAC STRIP -->
+<div class="zodiac-strip">
+  <div class="zodiac-track">
+    <div class="zodiac-sign"><div class="zodiac-glyph">♈</div><div class="zodiac-name">Овен</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♉</div><div class="zodiac-name">Телец</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♊</div><div class="zodiac-name">Близнецы</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♋</div><div class="zodiac-name">Рак</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♌</div><div class="zodiac-name">Лев</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♍</div><div class="zodiac-name">Дева</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♎</div><div class="zodiac-name">Весы</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♏</div><div class="zodiac-name">Скорпион</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♐</div><div class="zodiac-name">Стрелец</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♑</div><div class="zodiac-name">Козерог</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♒</div><div class="zodiac-name">Водолей</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♓</div><div class="zodiac-name">Рыбы</div></div>
+    <!-- duplicate for loop -->
+    <div class="zodiac-sign"><div class="zodiac-glyph">♈</div><div class="zodiac-name">Овен</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♉</div><div class="zodiac-name">Телец</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♊</div><div class="zodiac-name">Близнецы</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♋</div><div class="zodiac-name">Рак</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♌</div><div class="zodiac-name">Лев</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♍</div><div class="zodiac-name">Дева</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♎</div><div class="zodiac-name">Весы</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♏</div><div class="zodiac-name">Скорпион</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♐</div><div class="zodiac-name">Стрелец</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♑</div><div class="zodiac-name">Козерог</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♒</div><div class="zodiac-name">Водолей</div></div>
+    <div class="zodiac-sign"><div class="zodiac-glyph">♓</div><div class="zodiac-name">Рыбы</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-ornament reveal">
+    <div class="ornament-line"></div>
+    <div class="ornament-symbol">✦ Возможности ✦</div>
+    <div class="ornament-line"></div>
+  </div>
+  <div class="section-title reveal">AI который понимает<br><em>твои звёзды</em></div>
+  <p class="section-sub reveal">Не просто гороскопы. Персональный анализ основанный на точных астрологических расчётах и нейросетях.</p>
+  <div class="features-grid">
+    <div class="feat reveal">
+      <span class="feat-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+  </svg>
+</span>
+      <div class="feat-title">Карта рождения</div>
+      <div class="feat-desc">Полный натальный чарт с интерпретацией каждого аспекта. Солнце, Луна, Асцендент и 10 планет с объяснением их влияния.</div>
+    </div>
+    <div class="feat reveal" style="transition-delay:0.1s">
+      <span class="feat-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/>
+    <line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>
+  </svg>
+</span>
+      <div class="feat-title">Нумерология</div>
+      <div class="feat-desc">Число судьбы, жизненного пути, имени. AI анализирует паттерны в вашей дате рождения и имени на глубоком уровне.</div>
+    </div>
+    <div class="feat reveal" style="transition-delay:0.1s">
+      <span class="feat-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</span>
+      <div class="feat-title">Ежедневный прогноз</div>
+      <div class="feat-desc">Персональный прогноз каждое утро. Учитывает транзиты планет относительно вашей натальной карты — не шаблон для всего знака.</div>
+    </div>
+    <div class="feat reveal" style="transition-delay:0.2s">
+      <span class="feat-icon">
+  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </svg>
+</span>
+      <div class="feat-title">Совместимость</div>
+      <div class="feat-desc">Синастрия для пар. Анализ 20+ аспектов между двумя картами рождения — от любовной совместимости до делового партнёрства.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo-section" id="chart">
+  <div class="demo-inner">
+    <div class="chart-visual">
+      <div class="chart-circle">
+        <div class="chart-planet p1">☉</div>
+        <div class="chart-planet p2">☽</div>
+        <div class="chart-planet p3">♀</div>
+        <div class="chart-planet p4">♂</div>
+        <div class="chart-planet p5">♃</div>
+        <div class="chart-center">✦</div>
+      </div>
+    </div>
+    <div class="demo-content">
+      <div class="section-ornament reveal" style="margin-bottom:16px">
+        <div class="ornament-line"></div>
+        <div class="ornament-symbol">✦ Ваша карта ✦</div>
+        <div class="ornament-line"></div>
+      </div>
+      <div class="section-title reveal">Пример<br><em>интерпретации</em></div>
+      <div class="planet-list">
+        <div class="planet-row reveal">
+          <div class="planet-glyph">☉</div>
+          <div class="planet-info">
+            <div class="planet-name">Солнце</div>
+            <div class="planet-sign">Козерог · 15°42'</div>
+          </div>
+          <div class="planet-bar"><div class="planet-fill" style="width:75%"></div></div>
+        </div>
+        <div class="planet-row reveal" style="transition-delay:0.08s">
+          <div class="planet-glyph">☽</div>
+          <div class="planet-info">
+            <div class="planet-name">Луна</div>
+            <div class="planet-sign">Рыбы · 8°19'</div>
+          </div>
+          <div class="planet-bar"><div class="planet-fill" style="width:55%"></div></div>
+        </div>
+        <div class="planet-row reveal" style="transition-delay:0.16s">
+          <div class="planet-glyph">↑</div>
+          <div class="planet-info">
+            <div class="planet-name">Асцендент</div>
+            <div class="planet-sign">Скорпион · 3°07'</div>
+          </div>
+          <div class="planet-bar"><div class="planet-fill" style="width:88%"></div></div>
+        </div>
+        <div class="planet-row reveal" style="transition-delay:0.24s">
+          <div class="planet-glyph">♀</div>
+          <div class="planet-info">
+            <div class="planet-name">Венера</div>
+            <div class="planet-sign">Стрелец · 22°54'</div>
+          </div>
+          <div class="planet-bar"><div class="planet-fill" style="width:62%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="section-ornament reveal" style="margin-bottom:16px">
+    <div class="ornament-line"></div>
+    <div class="ornament-symbol">✦ Тарифы ✦</div>
+    <div class="ornament-line"></div>
+  </div>
+  <div class="section-title reveal" style="margin-bottom:48px">Начни своё<br><em>путешествие</em></div>
+  <div class="pricing-grid reveal">
+    <div class="tier">
+      <div class="tier-name">Звезда</div>
+      <div class="tier-price"><span class="cur">$</span>0</div>
+      <div class="tier-period">навсегда бесплатно</div>
+      <ul class="tier-features">
+        <li>Карта рождения</li>
+        <li>Базовая интерпретация</li>
+        <li>Число жизненного пути</li>
+        <li>Ежедневный знак зодиака</li>
+      </ul>
+      <button class="btn-outline" style="width:100%;border-radius:8px">Начать</button>
+    </div>
+    <div class="tier featured">
+      <div class="tier-badge">Popular</div>
+      <div class="tier-name">Луна</div>
+      <div class="tier-price"><span class="cur">$</span>9</div>
+      <div class="tier-period">в месяц</div>
+      <ul class="tier-features">
+        <li>Всё из Звезда</li>
+        <li>AI персональный прогноз</li>
+        <li>Полная нумерология</li>
+        <li>Совместимость</li>
+        <li>Транзиты планет</li>
+      </ul>
+      <button class="btn-gold" style="width:100%;border-radius:8px">Попробовать 7 дней</button>
+    </div>
+    <div class="tier">
+      <div class="tier-name">Космос</div>
+      <div class="tier-price"><span class="cur">$</span>19</div>
+      <div class="tier-period">в месяц</div>
+      <ul class="tier-features">
+        <li>Всё из Луна</li>
+        <li>AI-чат с астрологом</li>
+        <li>Годовой прогноз</li>
+        <li>Соляр (Карта года)</li>
+        <li>Приоритетная поддержка</li>
+      </ul>
+      <button class="btn-outline" style="width:100%;border-radius:8px">Выбрать</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-halo"></div>
+  <div class="cta-label reveal">✦ Начни сегодня ✦</div>
+  <div class="cta-title reveal">Звёзды давно<br><em>ждут тебя</em></div>
+  <p class="cta-sub reveal">Построй карту рождения бесплатно. Узнай что написано в твоих звёздах прямо сейчас.</p>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;" class="reveal">
+    <button class="btn-gold">Построить карту — бесплатно</button>
+    <button class="btn-outline">Смотреть пример</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">✦ COSMICA</div>
+  <div class="footer-copy">Astana, Kazakhstan · 2026</div>
+</footer>
+
+<script>
+// Stars canvas
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener('resize', resize);
+
+const stars = Array.from({ length: 180 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: Math.random() * 1.2 + 0.3,
+  a: Math.random(),
+  speed: Math.random() * 0.003 + 0.001,
+  phase: Math.random() * Math.PI * 2,
+}));
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const alpha = s.a * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200, 210, 240, ${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+requestAnimationFrame(drawStars);
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
